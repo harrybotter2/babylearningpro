@@ -45,10 +45,16 @@ export function useSettings(): {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getSettings().then((row) => {
-      setSettings(buildSettingsState(row));
-      setLoading(false);
-    });
+    getSettings()
+      .then((row) => {
+        setSettings(buildSettingsState(row));
+        setLoading(false);
+      })
+      .catch(() => {
+        // DB障害時はデフォルト設定で起動
+        setSettings(DEFAULT_SETTINGS);
+        setLoading(false);
+      });
   }, []);
 
   const save = useCallback(async (next: AppSettings) => {

@@ -5,8 +5,12 @@ describe('calcNextDay', () => {
     expect(calcNextDay(1)).toBe(2);
   });
 
-  it('178 日完了後は 178 のまま（完走）', () => {
-    expect(calcNextDay(178)).toBe(178);
+  it('238 日完了後は 238 のまま（完走）', () => {
+    expect(calcNextDay(238)).toBe(238);
+  });
+
+  it('178 日完了後は 179 に進む（拡張カリキュラムへ）', () => {
+    expect(calcNextDay(178)).toBe(179);
   });
 
   it('未完了の日はそのまま返す', () => {

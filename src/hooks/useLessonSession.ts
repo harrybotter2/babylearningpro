@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { buildLessonCards, CourseId, LessonCard } from './useLesson';
-import { markComplete, insertSession } from '../db/client';
+import { markComplete, insertSession, upsertProgress } from '../db/client';
 import { getTodayJST } from '../utils/dateUtils';
 import { SESSIONS_PER_DAY } from './useHomeScreen';
 
@@ -46,7 +46,7 @@ interface LessonSessionState {
 /**
  * レッスンセッションを管理するカスタムフック。
  * FlashCard の onComplete イベントを受け取り、DB保存 + 完了コールバックを実行する。
- * ドーマン法に従い1日3セッション: 3回目のみ markComplete（completed_at を更新）する。
+ * ドッツカードメソッドに従い1日3セッション: 3回目のみ markComplete（completed_at を更新）する。
  */
 export function useLessonSession({
   currentDay,
@@ -73,9 +73,10 @@ export function useLessonSession({
       if (newSessionCount >= SESSIONS_PER_DAY) {
         await markComplete(currentDay);
       }
-    } finally {
-      onComplete();
+    } catch (_) {
+      // DB保存失敗時もセッション体験は完了させる（データはロストするがUXを優先）
     }
+    onComplete();
   }, [currentDay, todaySessionCount, onComplete]);
 
   return { cards, handleFlashComplete };

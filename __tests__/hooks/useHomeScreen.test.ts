@@ -48,7 +48,7 @@ describe('buildHomeState', () => {
     expect(state.todayDone).toBe(true);
   });
 
-  it('178日完了した場合は currentDay=178 のまま（完走）', () => {
+  it('178日完了した場合は currentDay=179 に進む（拡張カリキュラムへ）', () => {
     const today = '2024-06-30';
     const progress = Array.from({ length: 178 }, (_, i) => ({
       day_number: i + 1,
@@ -57,7 +57,20 @@ describe('buildHomeState', () => {
     }));
 
     const state = buildHomeState(progress, [], today, 0);
-    expect(state.currentDay).toBe(178);
+    expect(state.currentDay).toBe(179);
+    expect(state.isComplete).toBe(false);
+  });
+
+  it('238日全完了で isComplete=true', () => {
+    const today = '2024-12-31';
+    const progress = Array.from({ length: 238 }, (_, i) => ({
+      day_number: i + 1,
+      completed_at: `2024-01-01T00:00:00Z`,
+      session_count: 1,
+    }));
+
+    const state = buildHomeState(progress, [], today, 0);
+    expect(state.currentDay).toBe(238);
     expect(state.isComplete).toBe(true);
   });
 

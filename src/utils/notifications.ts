@@ -1,4 +1,8 @@
-import * as Notifications from 'expo-notifications';
+/**
+ * 通知ユーティリティ。
+ * 本番ビルド: expo-notifications が動作する。
+ * Expo Go: import 時にエラーが出るが、try-catch で no-op にフォールバック。
+ */
 
 export const CHANNEL_ID = 'science-dots-daily';
 
@@ -24,80 +28,38 @@ export function buildDailyTrigger(timeString: string): DailyTrigger {
   return { type: 'daily', hour, minute };
 }
 
-/**
- * 毎日の通知をスケジュールする。既存の通知はキャンセルしてから再登録。
- */
+// 動的 require で Expo Go のトップレベル ERROR を回避
+let N: any = null;
+try { N = require('expo-notifications'); } catch (_) {}
+
 export async function scheduleDailyReminder(timeString: string): Promise<string | null> {
-  if (!isValidTimeString(timeString)) return null;
-
-  await Notifications.cancelAllScheduledNotificationsAsync();
-  const trigger = buildDailyTrigger(timeString);
-
-  const id = await Notifications.scheduleNotificationAsync({
-    content: {
-      title: 'Science Dots',
-      body: '今日のドッツカードを見せる時間です！',
-      sound: true,
-    },
-    trigger: { ...trigger, channelId: CHANNEL_ID } as Notifications.NotificationTriggerInput,
-  });
-
-  await scheduleWeeklyReminder();
-
-  return id;
+  if (!N || !isValidTimeString(timeString)) return null;
+  try {
+    await N.cancelAllScheduledNotificationsAsync();
+    const { hour, minute } = parseTimeString(timeString);
+    return await N.scheduleNotificationAsync({
+      content: { title: 'Science Dots', body: '今日のドッツカードを見せる時間です！', sound: true },
+      trigger: { type: N.SchedulableTriggerInputTypes.DAILY, hour, minute, channelId: CHANNEL_ID },
+    });
+  } catch (_) { return null; }
 }
 
-/**
- * 通知の許可をリクエストする。
- */
 export async function requestNotificationPermission(): Promise<boolean> {
-  const { status } = await Notifications.requestPermissionsAsync();
-  return status === 'granted';
+  if (!N) return false;
+  try { return (await N.requestPermissionsAsync()).status === 'granted'; } catch (_) { return false; }
 }
 
-/**
- * スケジュール済みの通知をすべてキャンセルする。
- */
 export async function cancelDailyReminder(): Promise<void> {
-  await Notifications.cancelAllScheduledNotificationsAsync();
+  if (!N) return;
+  try { await N.cancelAllScheduledNotificationsAsync(); } catch (_) {}
 }
 
-/**
- * 10秒後にテスト通知を送る。
- */
 export async function scheduleTestNotification(): Promise<void> {
-  await Notifications.scheduleNotificationAsync({
-    content: {
-      title: 'Science Dots テスト通知',
-      body: '通知は正常に動作しています！',
-      sound: true,
-    },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-      seconds: 10,
-      repeats: false,
-      channelId: CHANNEL_ID,
-    },
-  });
-}
-
-/**
- * 毎週日曜日20時にウィークリーリマインダーをスケジュールする。
- * Expo の weekday: 1 = 日曜日（JavaScript の Date.getDay() と同じ）
- */
-export async function scheduleWeeklyReminder(): Promise<void> {
-  await Notifications.scheduleNotificationAsync({
-    content: {
-      title: 'Science Dots',
-      body: '今週も赤ちゃんとの時間をありがとう！来週も一緒に続けましょう 🌸',
-      sound: true,
-    },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
-      weekday: 1, // 日曜日
-      hour: 20,
-      minute: 0,
-      channelId: CHANNEL_ID,
-    },
-  });
+  if (!N) return;
+  try {
+    await N.scheduleNotificationAsync({
+      content: { title: 'Science Dots テスト通知', body: '通知は正常に動作しています！', sound: true },
+      trigger: { type: N.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 10, repeats: false, channelId: CHANNEL_ID },
+    });
+  } catch (_) {}
 }

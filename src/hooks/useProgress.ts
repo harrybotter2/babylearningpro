@@ -1,6 +1,8 @@
 export type MilestoneType = 'first_lesson' | 'week_1' | 'month_1' | 'complete';
 
-const TOTAL_DAYS = 178;
+import { EXTENDED_TOTAL_DAYS } from '../data/extendedCurriculum';
+
+const TOTAL_DAYS = EXTENDED_TOTAL_DAYS;
 
 const MILESTONE_MAP: Record<number, MilestoneType> = {
   1: 'first_lesson',

@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
-import { ProgressRow, getProgress, getCompletedDates, getTodaySessionCount } from '../db/client';
+import { ProgressRow, getProgress, getCompletedDates, getTodaySessionCount, getLastSessionTime } from '../db/client';
 import { calcNextDay } from './useProgress';
 import { calcStreak, getTodayJST } from '../utils/dateUtils';
 import { TOTAL_DAYS } from '../data/curriculum';
+import { EXTENDED_TOTAL_DAYS } from '../data/extendedCurriculum';
 
 export const SESSIONS_PER_DAY = 3;
+export const SESSION_INTERVAL_MS = 30 * 60 * 1000; // 30分
 
 export interface HomeState {
   currentDay: number;
@@ -13,29 +15,28 @@ export interface HomeState {
   todayDone: boolean;
   todaySessionCount: number;
   isComplete: boolean;
+  lastSessionTime: string | null;
   loading: boolean;
 }
 
 /**
  * DBから取得したデータをホーム画面表示用の状態に変換する純粋関数。
- * テスト可能にするためフックから分離する。
  */
 export function buildHomeState(
   progress: ProgressRow[],
   completedDates: string[],
   today: string,
   todaySessionCount: number,
-): Omit<HomeState, 'loading'> {
+): Omit<HomeState, 'loading' | 'lastSessionTime'> {
   const completed = progress.filter((p) => p.completed_at !== null);
   const lastCompleted = completed.length > 0 ? Math.max(...completed.map((p) => p.day_number)) : 0;
   const todayDone = todaySessionCount >= SESSIONS_PER_DAY;
 
-  // 今日3回完了済みなら currentDay を進めない（翌日分を先に見せない）
   const currentDay = todayDone ? Math.max(1, lastCompleted) : calcNextDay(lastCompleted);
 
   const completedDayNumbers = new Set(completed.map((p) => p.day_number));
   const streak = calcStreak(completedDates, today);
-  const isComplete = lastCompleted >= TOTAL_DAYS;
+  const isComplete = lastCompleted >= EXTENDED_TOTAL_DAYS;
 
   return { currentDay, streak, completedDayNumbers, todayDone, todaySessionCount, isComplete };
 }
@@ -51,6 +52,7 @@ export function useHomeScreen(): HomeState & { reload: () => Promise<void> } {
     todayDone: false,
     todaySessionCount: 0,
     isComplete: false,
+    lastSessionTime: null,
     loading: true,
   });
 
@@ -62,9 +64,12 @@ export function useHomeScreen(): HomeState & { reload: () => Promise<void> } {
       const completed = progress.filter((p) => p.completed_at !== null);
       const lastCompleted = completed.length > 0 ? Math.max(...completed.map((p) => p.day_number)) : 0;
       const nextDay = calcNextDay(lastCompleted);
-      const todaySessionCount = await getTodaySessionCount(today, nextDay);
+      const [todaySessionCount, lastSessionTime] = await Promise.all([
+        getTodaySessionCount(today, nextDay),
+        getLastSessionTime(today),
+      ]);
       const computed = buildHomeState(progress, completedDates, today, todaySessionCount);
-      setState({ ...computed, loading: false });
+      setState({ ...computed, lastSessionTime, loading: false });
     } catch {
       setState((prev) => ({ ...prev, loading: false }));
     }

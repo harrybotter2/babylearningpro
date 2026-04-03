@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Science Dots",
+    "name": "Science Dots Pro",
     "slug": "science-dots",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -13,7 +13,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.sciencedots.app",
+      "bundleIdentifier": "com.sciencedots.pro",
       "buildNumber": "1",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "音声読み上げ機能のために使用します。",
@@ -28,7 +28,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.sciencedots.app",
+      "package": "com.sciencedots.pro",
       "versionCode": 2,
       "permissions": []
     },
@@ -45,7 +45,8 @@
           "color": "#2196F3",
           "sounds": []
         }
-      ]
+      ],
+      "expo-router"
     ],
     "extra": {
       "eas": {

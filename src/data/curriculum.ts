@@ -9,6 +9,7 @@ export interface CurriculumDay {
 }
 
 export const TOTAL_DAYS = 178;
+export const BASE_TOTAL_DAYS = 178; // 基本カリキュラム日数
 
 const PHASE_RANGES: { phase: Phase; from: number; to: number }[] = [
   { phase: 'recognition', from: 1,   to: 50  },

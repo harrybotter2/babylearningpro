@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { getPhase, Phase } from '../data/curriculum';
+import { TOTAL_DAYS, Phase } from '../data/curriculum';
+import { getExtendedPhase, ExtendedPhase } from '../data/extendedCurriculum';
 
 interface ProgressCalendarProps {
   totalDays: number;
@@ -15,9 +16,29 @@ const COLS = 20;
 const PHASE_COLORS: Record<Phase, string> = {
   recognition: '#2196F3', // 認識期: 青 (Day 1-50)
   equation:    '#9C27B0', // 等式期: 紫 (Day 51-100)
-  abstraction: '#FF9800', // 抽象期: オレンジ (Day 101-140)
+  abstraction: '#FF9800', // 抽象化期: オレンジ (Day 101-140)
   deepening:   '#E91E63', // 深化期: ピンク (Day 141-178)
 };
+
+const EXTENDED_PHASE_COLORS: Record<ExtendedPhase, string> = {
+  multiplication: '#00BCD4', // 掛け算期: シアン (Day 179-208)
+  division:       '#8BC34A', // 割り算期: ライム (Day 209-238)
+};
+
+/**
+ * Day 番号からフェーズ色を安全に取得。
+ * Day 1-178 は基礎フェーズ、179-238 は拡張フェーズ。
+ * 範囲外の場合はグレーを返す（クラッシュしない）。
+ */
+function getPhaseColor(day: number): string {
+  if (day >= 1 && day <= 50) return PHASE_COLORS.recognition;
+  if (day >= 51 && day <= 100) return PHASE_COLORS.equation;
+  if (day >= 101 && day <= 140) return PHASE_COLORS.abstraction;
+  if (day >= 141 && day <= 178) return PHASE_COLORS.deepening;
+  const extPhase = getExtendedPhase(day);
+  if (extPhase) return EXTENDED_PHASE_COLORS[extPhase];
+  return '#BDBDBD';
+}
 
 export function ProgressCalendar({ totalDays, currentDay, completedDays }: ProgressCalendarProps) {
   const rows: number[][] = [];
@@ -53,8 +74,7 @@ export function ProgressCalendar({ totalDays, currentDay, completedDays }: Progr
         {rows.map((row, rowIdx) => (
           <View key={rowIdx} style={styles.row}>
             {row.map((day) => {
-              const phase = getPhase(day);
-              const phaseColor = PHASE_COLORS[phase];
+              const phaseColor = getPhaseColor(day);
               const isCompleted = completedDays.has(day);
               const isCurrent = day === currentDay;
               return (
@@ -79,15 +99,26 @@ export function ProgressCalendar({ totalDays, currentDay, completedDays }: Progr
 
       {/* フェーズ凡例 */}
       <View style={styles.legend}>
-        {(Object.entries(PHASE_COLORS) as [Phase, string][]).map(([phase, color]) => (
-          <View key={phase} style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: color }]} />
-            <Text style={styles.legendText}>
-              {phase === 'recognition' ? '認識期' : phase === 'equation' ? '等式期' : phase === 'abstraction' ? '抽象期' : '深化期'}
-            </Text>
-          </View>
-        ))}
+        <LegendItem color={PHASE_COLORS.recognition} label="認識期" />
+        <LegendItem color={PHASE_COLORS.equation} label="等式期" />
+        <LegendItem color={PHASE_COLORS.abstraction} label="抽象化期" />
+        <LegendItem color={PHASE_COLORS.deepening} label="深化期" />
+        {totalDays > TOTAL_DAYS && (
+          <>
+            <LegendItem color={EXTENDED_PHASE_COLORS.multiplication} label="掛け算期" />
+            <LegendItem color={EXTENDED_PHASE_COLORS.division} label="割り算期" />
+          </>
+        )}
       </View>
+    </View>
+  );
+}
+
+function LegendItem({ color, label }: { color: string; label: string }) {
+  return (
+    <View style={styles.legendItem}>
+      <View style={[styles.legendDot, { backgroundColor: color }]} />
+      <Text style={styles.legendText}>{label}</Text>
     </View>
   );
 }
@@ -128,12 +159,6 @@ const styles = StyleSheet.create({
     width: CELL_SIZE,
     height: CELL_SIZE,
     borderRadius: 3,
-  },
-  completed: {
-    backgroundColor: '#4CAF50',
-  },
-  current: {
-    backgroundColor: '#2196F3',
   },
   skipped: {
     backgroundColor: '#E0E0E0',

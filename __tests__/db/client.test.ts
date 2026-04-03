@@ -48,14 +48,14 @@ describe('markComplete', () => {
     expect(sqliteMock._mockDb.runAsync.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('実行するSQLに day_number が含まれる', async () => {
+  it('パラメータに day_number が含まれる', async () => {
     const sqliteMock = require('expo-sqlite');
     const { markComplete } = require('../../src/db/client');
     await markComplete(42);
 
     const calls = sqliteMock._mockDb.runAsync.mock.calls;
-    const sqls = calls.map((c: string[]) => c[0]);
-    expect(sqls.some((sql: string) => sql.includes('42'))).toBe(true);
+    const allParams = calls.flatMap((c: any[]) => c.slice(1).flat());
+    expect(allParams).toContain(42);
   });
 });
 
@@ -98,14 +98,15 @@ describe('getCompletedDates', () => {
 });
 
 describe('insertSession', () => {
-  it('runAsync が呼ばれ、セッション情報がSQLに含まれる', async () => {
+  it('runAsync がパラメータ付きで呼ばれる', async () => {
     const sqliteMock = require('expo-sqlite');
     const { insertSession } = require('../../src/db/client');
 
     await insertSession('2024-01-01', 3, '2024-01-01T09:00:00Z', '2024-01-01T09:01:00Z');
 
     const calls = sqliteMock._mockDb.runAsync.mock.calls;
-    const sqls = calls.map((c: string[]) => c[0]);
-    expect(sqls.some((sql: string) => sql.includes('2024-01-01'))).toBe(true);
+    const allParams = calls.flatMap((c: any[]) => c.slice(1).flat());
+    expect(allParams).toContain('2024-01-01');
+    expect(allParams).toContain(3);
   });
 });

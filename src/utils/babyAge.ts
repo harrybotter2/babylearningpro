@@ -1,5 +1,8 @@
 export function calcAgeMonths(birthYearMonth: string): number {
-  const [year, month] = birthYearMonth.split('-').map(Number);
+  const parts = birthYearMonth.split('-');
+  const year = parseInt(parts[0], 10);
+  const month = parseInt(parts[1], 10);
+  if (isNaN(year) || isNaN(month)) return 0;
   const now = new Date();
   return Math.max(0, (now.getFullYear() - year) * 12 + (now.getMonth() + 1 - month));
 }

@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppSettings } from '../hooks/useSettings';
 import { CourseId } from '../hooks/useLesson';
 import { isValidTimeString, scheduleTestNotification } from '../utils/notifications';
+import { resetLearningData, resetCustomDecks } from '../db/client';
 import { getScienceCardForDay } from '../data/scienceCards';
 import { calcAgeMonths, ageToLabel, ageMonthsToCourseId } from '../utils/babyAge';
 import { YearMonthPicker } from '../components/YearMonthPicker';
@@ -39,7 +40,7 @@ const BADGES = [
   { day: 60, emoji: '✨', label: '2ヶ月達成' },
   { day: 100, emoji: '🏆', label: '100日達成' },
   { day: 150, emoji: '💎', label: '150日達成' },
-  { day: 178, emoji: '🎊', label: '全課程完走' },
+  { day: 178, emoji: '🎊', label: '基礎完走' },
 ];
 
 export function SettingsScreen({ current, currentDay, completedDayNumbers, onSave, onClose }: SettingsScreenProps) {
@@ -238,9 +239,108 @@ export function SettingsScreen({ current, currentDay, completedDayNumbers, onSav
 
           <View style={styles.aboutDivider} />
 
-          <Text style={styles.aboutHeading}>📅 178日間のプログラム構成</Text>
+          <Text style={styles.aboutHeading}>📅 238日間のプログラム構成</Text>
           <Text style={styles.aboutBody}>
-            {'認識期（Day1〜50）：量を直感で感じる\n等式期（Day51〜100）：足し算・引き算を量で体験\n抽象化期（Day101〜140）：形を変えても同じ量と理解\n深化期（Day141〜178）：混合等式で総仕上げ'}
+            {'認識期（Day1〜50）：量を直感で感じる\n等式期（Day51〜100）：足し算・引き算を量で体験\n抽象化期（Day101〜140）：形を変えても同じ量と理解\n深化期（Day141〜178）：混合等式で総仕上げ\n掛け算期（Day179〜208）：グループのまとまりを量で体験\n割り算期（Day209〜238）：等しく分ける体験'}
+          </Text>
+        </View>
+
+        {/* Pro版だけの強み */}
+        <Text style={[styles.sectionTitle, { marginTop: 24 }]}>Pro版の特長</Text>
+        <View style={styles.aboutCard}>
+          <Text style={styles.aboutHeading}>📅 238日間のカリキュラム</Text>
+          <Text style={styles.aboutBody}>
+            基礎178日＋掛け算・割り算60日。ワンタップで自動進行します。
+          </Text>
+
+          <View style={styles.aboutDivider} />
+
+          <Text style={styles.aboutHeading}>⚡ トレーニング機能</Text>
+          <Text style={styles.aboutBody}>
+            スビタイジング（瞬間認識）と大小くらべで、数の感覚を集中的に鍛えます。
+          </Text>
+
+          <View style={styles.aboutDivider} />
+
+          <Text style={styles.aboutHeading}>📸 成長フォト</Text>
+          <Text style={styles.aboutBody}>
+            毎日のレッスン後に赤ちゃんの記念写真を撮影。Day ごとの成長を振り返れます。
+          </Text>
+
+          <View style={styles.aboutDivider} />
+
+          <Text style={styles.aboutHeading}>🃏 フラッシュカード＋マイデッキ</Text>
+          <Text style={styles.aboutBody}>
+            17デッキ＋季節限定デッキ。写真とひらがなでオリジナルカードも作れます。
+          </Text>
+
+          <View style={styles.aboutDivider} />
+
+          <Text style={styles.aboutHeading}>📱 便利機能</Text>
+          <Text style={styles.aboutBody}>
+            30分インターバルタイマー、フェーズ解説、学習データリセットなど、親が使いやすい機能を搭載しています。
+          </Text>
+        </View>
+
+        {/* データ管理 */}
+        <Text style={[styles.sectionTitle, { marginTop: 32 }]}>データ管理</Text>
+        <TouchableOpacity
+          style={styles.resetButton}
+          onPress={() => {
+            Alert.alert(
+              '学習データをリセット',
+              'ドッツの学習進捗・セッション履歴・記念写真が削除されます。マイデッキは残ります。\n\nこの操作は取り消せません。',
+              [
+                { text: 'キャンセル', style: 'cancel' },
+                {
+                  text: 'リセットする', style: 'destructive',
+                  onPress: async () => {
+                    try {
+                      await resetLearningData();
+                      Alert.alert('リセット完了', 'Day 1 からやり直せます。', [{ text: 'OK', onPress: onClose }]);
+                    } catch (_) { Alert.alert('エラー', 'リセットに失敗しました。'); }
+                  },
+                },
+              ],
+            );
+          }}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.resetButtonText}>学習データをリセットする</Text>
+          <Text style={styles.resetButtonHint}>Day 1 からやり直します（マイデッキは残ります）</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.resetButton, { marginTop: 8 }]}
+          onPress={() => {
+            Alert.alert(
+              'マイデッキをすべて削除',
+              '作成したオリジナルデッキとカードがすべて削除されます。\n\nこの操作は取り消せません。',
+              [
+                { text: 'キャンセル', style: 'cancel' },
+                {
+                  text: '削除する', style: 'destructive',
+                  onPress: async () => {
+                    try {
+                      await resetCustomDecks();
+                      Alert.alert('削除完了', 'マイデッキをすべて削除しました。');
+                    } catch (_) { Alert.alert('エラー', '削除に失敗しました。'); }
+                  },
+                },
+              ],
+            );
+          }}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.resetButtonText}>マイデッキをすべて削除する</Text>
+          <Text style={styles.resetButtonHint}>オリジナルカードを削除します</Text>
+        </TouchableOpacity>
+
+        {/* 免責事項 */}
+        <Text style={[styles.sectionTitle, { marginTop: 24 }]}>ご注意事項</Text>
+        <View style={styles.aboutCard}>
+          <Text style={styles.aboutBody}>
+            {'本アプリは認知科学の研究知見（Izard et al., 2009; Halberda et al., 2008; Weber の法則）を参考に、独自に設計した知育プログラムです。\n\n本アプリはグレン・ドーマン氏、ドーマン研究所（The Institutes for the Achievement of Human Potential）とは一切関係がありません。\n\n本アプリは医療機器ではありません。お子さまの発達に関するご心配がある場合は、小児科医または専門家にご相談ください。\n\nカリキュラムの日数・構成は本アプリ独自の設計であり、特定の学術論文のプログラムを再現したものではありません。'}
           </Text>
         </View>
       </ScrollView>
@@ -444,5 +544,22 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: '#F0F0F0',
     marginVertical: 12,
+  },
+  resetButton: {
+    backgroundColor: '#FFF',
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#FFCDD2',
+  },
+  resetButtonText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#D32F2F',
+  },
+  resetButtonHint: {
+    fontSize: 12,
+    color: '#E57373',
+    marginTop: 4,
   },
 });

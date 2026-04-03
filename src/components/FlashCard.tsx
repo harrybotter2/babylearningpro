@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback, useState } from 'react';
 import { View, Text, StyleSheet, Dimensions } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import * as Speech from 'expo-speech';
@@ -10,65 +10,51 @@ const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 interface FlashCardProps {
   cards: LessonCard[];
   soundEnabled: boolean;
+  dayNumber?: number;
   onComplete: () => void;
 }
 
 /**
- * フラッシュカードを順番に表示するコンポーネント。
- * 各カードは「音声読み上げ完了」と「最小表示時間（flashSpeedMs）」の
- * 両方が揃ってから次に進む。これにより音声と画面の整合性を保証する。
+ * フラッシュカード。
+ * ドット表示 → 音声読み上げ → 次のカード、をシンプルに繰り返す。
  */
 export function FlashCard({ cards, soundEnabled, onComplete }: FlashCardProps) {
-  const [currentIndex, setCurrentIndex] = React.useState(0);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const advance = useCallback(() => {
-    setCurrentIndex((prev) => {
-      const next = prev + 1;
-      if (next >= cards.length) {
-        onComplete();
-        return prev;
-      }
-      return next;
-    });
-  }, [cards, onComplete]);
+    const next = currentIndex + 1;
+    if (next >= cards.length) {
+      onComplete();
+      return;
+    }
+    setCurrentIndex(next);
+  }, [currentIndex, cards.length, onComplete]);
 
   useEffect(() => {
     if (cards.length === 0) return;
-
     const card = cards[currentIndex];
-
-    // 音声とタイマーの両方が完了してから次へ進む
     let cancelled = false;
-    // dotsカード以外は音声なし
+
     let speechDone = !soundEnabled || card.type !== 'dots';
     let timerDone = false;
 
     const tryAdvance = () => {
       if (cancelled || !speechDone || !timerDone) return;
-      cancelled = true; // 二重進行を防止
+      cancelled = true;
       advance();
     };
 
-    // 最小表示時間タイマー
     timerRef.current = setTimeout(() => {
       timerDone = true;
       tryAdvance();
     }, card.flashSpeedMs);
 
-    // 音声読み上げ（dotsカードのみ）
     if (!speechDone) {
       Speech.speak(String(card.count), {
         language: 'ja',
-        onDone: () => {
-          speechDone = true;
-          tryAdvance();
-        },
-        onError: () => {
-          // 音声エラー時はタイマーのみで進む
-          speechDone = true;
-          tryAdvance();
-        },
+        onDone: () => { speechDone = true; tryAdvance(); },
+        onError: () => { speechDone = true; tryAdvance(); },
       });
     }
 
@@ -87,8 +73,8 @@ export function FlashCard({ cards, soundEnabled, onComplete }: FlashCardProps) {
     <View style={styles.container}>
       <Animated.View
         key={currentIndex}
-        entering={FadeIn.duration(60)}
-        exiting={FadeOut.duration(60)}
+        entering={FadeIn.duration(80)}
+        exiting={FadeOut.duration(80)}
         style={styles.card}
       >
         {card.type === 'dots' ? (
@@ -102,16 +88,11 @@ export function FlashCard({ cards, soundEnabled, onComplete }: FlashCardProps) {
         )}
       </Animated.View>
 
-      {/* 進捗インジケーター */}
-      <View style={styles.progressFooter}>
-        <Text style={styles.cardCounter}>{currentIndex + 1} / {cards.length}</Text>
+      {/* 進捗バー */}
+      <View style={styles.footer}>
+        <Text style={styles.counter}>{currentIndex + 1} / {cards.length}</Text>
         <View style={styles.progressBar}>
-          <View
-            style={[
-              styles.progressFill,
-              { width: `${((currentIndex + 1) / cards.length) * 100}%` },
-            ]}
-          />
+          <View style={[styles.progressFill, { width: `${((currentIndex + 1) / cards.length) * 100}%` }]} />
         </View>
       </View>
     </View>
@@ -119,63 +100,37 @@ export function FlashCard({ cards, soundEnabled, onComplete }: FlashCardProps) {
 }
 
 function EquationDisplay({ card }: { card: LessonCard }) {
+  const isMultiplication = card.operator === '×' && card.groupSize && card.groupCount;
+
   return (
     <View style={styles.equationContainer}>
-      <View style={styles.equationRow}>
-        <DotCanvas count={card.operandA!} canvasWidth={140} canvasHeight={200} />
-        <Text style={styles.operator}>{card.operator}</Text>
-        <DotCanvas count={card.operandB!} canvasWidth={140} canvasHeight={200} />
-        <Text style={styles.operator}>=</Text>
-        <DotCanvas count={card.result!} canvasWidth={140} canvasHeight={200} />
-      </View>
+      {isMultiplication ? (
+        <>
+          <DotCanvas count={card.result ?? 0} groupSize={card.groupSize} canvasWidth={SCREEN_WIDTH * 0.6} canvasHeight={300} />
+          <Text style={styles.equationLabel}>{card.groupSize} × {card.groupCount} = {card.result}</Text>
+        </>
+      ) : (
+        <View style={styles.equationRow}>
+          <DotCanvas count={card.operandA ?? 0} canvasWidth={120} canvasHeight={160} />
+          <Text style={styles.operator}>{card.operator}</Text>
+          <DotCanvas count={card.operandB ?? 0} canvasWidth={120} canvasHeight={160} />
+          <Text style={styles.operator}>=</Text>
+          <DotCanvas count={card.result ?? 0} canvasWidth={120} canvasHeight={160} />
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
-  card: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  equationContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  equationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  operator: {
-    fontSize: 48,
-    fontWeight: 'bold',
-    color: '#1565C0',
-  },
-  progressFooter: {
-    paddingHorizontal: 16,
-    paddingBottom: 8,
-    gap: 4,
-  },
-  cardCounter: {
-    fontSize: 12,
-    color: '#BBB',
-    textAlign: 'right',
-    fontWeight: '600',
-  },
-  progressBar: {
-    height: 4,
-    backgroundColor: '#E0E0E0',
-    borderRadius: 2,
-  },
-  progressFill: {
-    height: 4,
-    backgroundColor: '#1565C0',
-    borderRadius: 2,
-  },
+  container: { flex: 1, backgroundColor: '#FFF' },
+  card: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  footer: { paddingHorizontal: 16, paddingBottom: 10, gap: 4 },
+  counter: { fontSize: 12, color: '#BBB', textAlign: 'right', fontWeight: '600' },
+  progressBar: { height: 4, backgroundColor: '#E0E0E0', borderRadius: 2 },
+  progressFill: { height: 4, backgroundColor: '#C88B2E', borderRadius: 2 },
+  equationContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  equationRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  operator: { fontSize: 36, fontWeight: 'bold', color: '#1565C0' },
+  equationLabel: { fontSize: 22, fontWeight: '700', color: '#1565C0', marginTop: 12 },
 });

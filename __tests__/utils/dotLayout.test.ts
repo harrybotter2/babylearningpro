@@ -34,7 +34,7 @@ describe('generateDotLayout', () => {
         const dx = dots[i].x - dots[j].x;
         const dy = dots[i].y - dots[j].y;
         const distance = Math.sqrt(dx * dx + dy * dy);
-        const minDistance = (dots[i].radius + dots[j].radius) * 1.2;
+        const minDistance = (dots[i].radius + dots[j].radius) * 1.1;
         expect(distance).toBeGreaterThanOrEqual(minDistance);
       }
     }

@@ -7,6 +7,7 @@ import { buildHomeState } from '../../src/hooks/useHomeScreen';
 import { buildSettingsState } from '../../src/hooks/useSettings';
 import { DEFAULT_SETTINGS } from '../../src/hooks/useSettings';
 import { TOTAL_DAYS } from '../../src/data/curriculum';
+import { EXTENDED_TOTAL_DAYS } from '../../src/data/extendedCurriculum';
 
 // App.tsx の画面表示分岐ロジックを純粋関数として再現
 function resolveScreen(
@@ -105,27 +106,39 @@ describe('ホーム画面の状態遷移', () => {
     expect(state.isComplete).toBe(false);
   });
 
-  it('最終日（Day178）まで到達できる', () => {
+  it('基礎カリキュラム（Day178）完了後は拡張カリキュラムへ進む', () => {
     const progress = Array.from({ length: TOTAL_DAYS }, (_, i) => ({
       day_number: i + 1,
       completed_at: `2025-01-01T00:00:00Z`,
       session_count: 1,
     }));
     const state = buildHomeState(progress, [], today, 0);
-    expect(state.currentDay).toBe(TOTAL_DAYS);
-    expect(state.isComplete).toBe(true);
+    expect(state.currentDay).toBe(TOTAL_DAYS + 1); // Day 179
+    expect(state.isComplete).toBe(false); // まだ拡張がある
     expect(state.completedDayNumbers.size).toBe(TOTAL_DAYS);
   });
 
-  it('isComplete=false の場合は Day178 未満', () => {
-    const progress = Array.from({ length: TOTAL_DAYS - 1 }, (_, i) => ({
+  it('全カリキュラム（Day238）完了で isComplete=true', () => {
+    const progress = Array.from({ length: EXTENDED_TOTAL_DAYS }, (_, i) => ({
+      day_number: i + 1,
+      completed_at: `2025-01-01T00:00:00Z`,
+      session_count: 1,
+    }));
+    const state = buildHomeState(progress, [], today, 0);
+    expect(state.currentDay).toBe(EXTENDED_TOTAL_DAYS);
+    expect(state.isComplete).toBe(true);
+    expect(state.completedDayNumbers.size).toBe(EXTENDED_TOTAL_DAYS);
+  });
+
+  it('isComplete=false の場合は Day238 未満', () => {
+    const progress = Array.from({ length: EXTENDED_TOTAL_DAYS - 1 }, (_, i) => ({
       day_number: i + 1,
       completed_at: `2025-01-01T00:00:00Z`,
       session_count: 1,
     }));
     const state = buildHomeState(progress, [], today, 0);
     expect(state.isComplete).toBe(false);
-    expect(state.currentDay).toBe(TOTAL_DAYS);
+    expect(state.currentDay).toBe(EXTENDED_TOTAL_DAYS);
   });
 });
 
@@ -140,9 +153,21 @@ describe('DEFAULT_SETTINGS の初期値', () => {
   });
 });
 
-describe('全178日カリキュラムの整合性', () => {
-  it('178日分の進捗を順番に積み重ねて isComplete になれる', () => {
-    // シミュレーション: Day1から1日ずつ完了していく
+describe('全238日カリキュラムの整合性', () => {
+  it('238日分の進捗を順番に積み重ねて isComplete になれる', () => {
+    let progress: { day_number: number; completed_at: string; session_count: number }[] = [];
+    const today = '2026-03-22';
+
+    for (let day = 1; day <= EXTENDED_TOTAL_DAYS; day++) {
+      progress = [...progress, { day_number: day, completed_at: '2025-01-01T00:00:00Z', session_count: 1 }];
+    }
+
+    const state = buildHomeState(progress, [], today, 0);
+    expect(state.isComplete).toBe(true);
+    expect(state.currentDay).toBe(EXTENDED_TOTAL_DAYS);
+  });
+
+  it('基礎178日完了しただけでは isComplete にならない', () => {
     let progress: { day_number: number; completed_at: string; session_count: number }[] = [];
     const today = '2026-03-22';
 
@@ -151,7 +176,7 @@ describe('全178日カリキュラムの整合性', () => {
     }
 
     const state = buildHomeState(progress, [], today, 0);
-    expect(state.isComplete).toBe(true);
-    expect(state.currentDay).toBe(TOTAL_DAYS);
+    expect(state.isComplete).toBe(false);
+    expect(state.currentDay).toBe(TOTAL_DAYS + 1);
   });
 });

@@ -96,15 +96,16 @@ function WelcomeStep({ onNext }: { onNext: () => void }) {
       <Text style={styles.dotsIllustration}>{'●●●\n●●●●●●\n●●●'}</Text>
       <Text style={styles.welcomeTitle}>{'赤ちゃんの「数の感覚」を\n一緒に育てましょう'}</Text>
       <Text style={styles.welcomeBody}>
-        生まれた瞬間から、赤ちゃんは数を感じ取れます。
-        毎日わずか40秒のドッツカードが、将来の算数力の土台になります。
+        0〜3歳専用の数量感覚トレーニングアプリ。{'\n'}
+        認知科学の研究に基づき、アプリならではの科学的な仕組みで赤ちゃんの数の感覚を育てます。
       </Text>
 
       <View style={styles.featureList}>
-        <FeatureRow icon="⏱" text="1日40秒以内。忙しいママ・パパでも続けられます" />
-        <FeatureRow icon="🧠" text="認知科学に基づいた設計。「見せるだけ」でOK" />
-        <FeatureRow icon="📵" text="完全オフライン。ネット不要で安心" />
-        <FeatureRow icon="🔒" text="データはこのスマートフォンのみに保存されます" />
+        <FeatureRow icon="⏱" text="1日たった40秒。準備不要・ワンタップで開始" />
+        <FeatureRow icon="🧠" text="認知科学に基づく設計。「見せるだけ」でOK" />
+        <FeatureRow icon="🎯" text="集中が続かない子も大丈夫。注意維持システム搭載" />
+        <FeatureRow icon="⚡" text="お子さんに最適なペースに自動調整" />
+        <FeatureRow icon="🃏" text="フラッシュカード17デッキ＋毎月の季節限定デッキ" />
       </View>
 
       <TouchableOpacity style={styles.primaryButton} onPress={onNext} activeOpacity={0.8}>
@@ -112,7 +113,8 @@ function WelcomeStep({ onNext }: { onNext: () => void }) {
       </TouchableOpacity>
 
       <Text style={styles.disclaimer}>
-        ※ 認知科学の研究（Izard et al. 2009 / Weber の法則）に基づいて設計しています。
+        ※ 認知科学の研究（Izard et al. 2009 / Halberda et al. 2008）および Weber の法則に基づいて独自設計しています。{'\n'}
+        ※ グレン・ドーマン氏、ドーマン研究所とは無関係の独立したアプリです。
       </Text>
     </ScrollView>
   );
@@ -251,7 +253,7 @@ function NotifStep({
       </View>
 
       <TouchableOpacity style={styles.primaryButton} onPress={onStart} activeOpacity={0.8}>
-        <Text style={styles.primaryButtonText}>Science Dots をはじめる 🎉</Text>
+        <Text style={styles.primaryButtonText}>Science Dots Pro をはじめる 🎉</Text>
       </TouchableOpacity>
 
       <TouchableOpacity onPress={onStart} style={styles.skipButton}>
@@ -314,8 +316,8 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   featureList: {
-    gap: 10,
-    marginBottom: 32,
+    gap: 12,
+    marginBottom: 24,
   },
   featureRow: {
     flexDirection: 'row',
