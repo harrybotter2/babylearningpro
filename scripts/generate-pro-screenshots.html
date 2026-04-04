@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Science Dots Pro — Screenshot Generator</title>
+<style>
+  body { font-family: sans-serif; background: #f5f5f5; padding: 20px; }
+  canvas { border: 1px solid #ddd; margin: 10px 0; display: block; background: #fff; max-width: 100%; }
+  button { padding: 12px 24px; font-size: 14px; margin: 4px; cursor: pointer; border: none; border-radius: 8px; color: #fff; background: #C88B2E; }
+  button:hover { background: #a67320; }
+  h2 { margin-top: 40px; color: #333; }
+  h3 { color: #888; }
+  .section { margin-bottom: 40px; border-bottom: 2px solid #eee; padding-bottom: 20px; }
+</style>
+</head>
+<body>
+<h1>Science Dots Pro — Screenshot Generator</h1>
+<p>Google Play Console 用のスクリーンショット素材。各デバイスタイプ別。</p>
+
+<!-- ============ PHONE ============ -->
+<div class="section">
+  <h2>📱 Phone Screenshots (1080x1920)</h2>
+  <canvas id="phone1" width="1080" height="1920"></canvas>
+  <button onclick="dl('phone1','phone-screenshot-1-home.png')">Download</button>
+  <canvas id="phone2" width="1080" height="1920"></canvas>
+  <button onclick="dl('phone2','phone-screenshot-2-lesson.png')">Download</button>
+  <canvas id="phone3" width="1080" height="1920"></canvas>
+  <button onclick="dl('phone3','phone-screenshot-3-cards.png')">Download</button>
+  <canvas id="phone4" width="1080" height="1920"></canvas>
+  <button onclick="dl('phone4','phone-screenshot-4-photo.png')">Download</button>
+</div>
+
+<!-- ============ 10-INCH TABLET ============ -->
+<div class="section">
+  <h2>📋 10-inch Tablet Screenshots (1600x2560)</h2>
+  <canvas id="tab1" width="1600" height="2560"></canvas>
+  <button onclick="dl('tab1','tablet-screenshot-1-home.png')">Download</button>
+  <canvas id="tab2" width="1600" height="2560"></canvas>
+  <button onclick="dl('tab2','tablet-screenshot-2-lesson.png')">Download</button>
+  <canvas id="tab3" width="1600" height="2560"></canvas>
+  <button onclick="dl('tab3','tablet-screenshot-3-cards.png')">Download</button>
+  <canvas id="tab4" width="1600" height="2560"></canvas>
+  <button onclick="dl('tab4','tablet-screenshot-4-photo.png')">Download</button>
+</div>
+
+<!-- ============ CHROMEBOOK ============ -->
+<div class="section">
+  <h2>💻 Chromebook Screenshots (1920x1080)</h2>
+  <canvas id="cb1" width="1920" height="1080"></canvas>
+  <button onclick="dl('cb1','chromebook-screenshot-1-home.png')">Download</button>
+  <canvas id="cb2" width="1920" height="1080"></canvas>
+  <button onclick="dl('cb2','chromebook-screenshot-2-lesson.png')">Download</button>
+  <canvas id="cb3" width="1920" height="1080"></canvas>
+  <button onclick="dl('cb3','chromebook-screenshot-3-cards.png')">Download</button>
+  <canvas id="cb4" width="1920" height="1080"></canvas>
+  <button onclick="dl('cb4','chromebook-screenshot-4-photo.png')">Download</button>
+</div>
+
+<!-- ============ ANDROID XR ============ -->
+<div class="section">
+  <h2>🥽 Android XR Screenshots (3840x2160)</h2>
+  <canvas id="xr1" width="3840" height="2160"></canvas>
+  <button onclick="dl('xr1','xr-screenshot-1-home.png')">Download</button>
+  <canvas id="xr2" width="3840" height="2160"></canvas>
+  <button onclick="dl('xr2','xr-screenshot-2-lesson.png')">Download</button>
+</div>
+
+<script>
+const GOLD = '#C88B2E';
+const GOLD_LIGHT = '#E8B94A';
+const GOLD_DARK = '#9A6B1E';
+const RED = '#D32F2F';
+const RED_LIGHT = '#FF5252';
+const BG = '#FAFAFA';
+
+// ============================
+// COMMON DRAWING FUNCTIONS
+// ============================
+function drawDot(ctx, x, y, r) {
+  ctx.beginPath();
+  ctx.arc(x, y+r*0.08, r, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(0,0,0,0.1)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI*2);
+  const g = ctx.createRadialGradient(x-r*0.3, y-r*0.3, 0, x, y, r);
+  g.addColorStop(0, RED_LIGHT);
+  g.addColorStop(1, '#B71C1C');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x-r*0.25, y-r*0.25, r*0.3, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.fill();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+function drawScreenBg(ctx, w, h) {
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, w, h);
+}
+
+// ============================
+// SCREEN 1: HOME
+// ============================
+function drawHome(ctx, w, h, s) {
+  drawScreenBg(ctx, w, h);
+
+  // Status bar area
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, w, 60*s);
+
+  // Header
+  ctx.font = `bold ${32*s}px sans-serif`;
+  ctx.fillStyle = '#1A1A1A';
+  ctx.textAlign = 'left';
+  ctx.fillText('Science Dots', 30*s, 110*s);
+
+  // PRO badge
+  ctx.fillStyle = GOLD;
+  roundRect(ctx, 280*s, 88*s, 70*s, 30*s, 15*s);
+  ctx.fill();
+  ctx.font = `bold ${16*s}px sans-serif`;
+  ctx.fillStyle = '#FFF';
+  ctx.textAlign = 'center';
+  ctx.fillText('PRO', 315*s, 108*s);
+
+  // Streak
+  ctx.font = `bold ${20*s}px sans-serif`;
+  ctx.fillStyle = '#FF5722';
+  ctx.textAlign = 'right';
+  ctx.fillText('🔥 3', w-30*s, 110*s);
+
+  // Smart Resume Banner
+  ctx.fillStyle = GOLD;
+  roundRect(ctx, 20*s, 150*s, w-40*s, 100*s, 16*s);
+  ctx.fill();
+  ctx.font = `bold ${22*s}px sans-serif`;
+  ctx.fillStyle = '#FFF';
+  ctx.textAlign = 'left';
+  ctx.fillText('🔴 Day 3 のレッスンを始めましょう', 40*s, 200*s);
+  ctx.font = `${16*s}px sans-serif`;
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  ctx.fillText('約40秒で完了します', 40*s, 230*s);
+
+  // Progress calendar mock
+  ctx.font = `bold ${18*s}px sans-serif`;
+  ctx.fillStyle = '#333';
+  ctx.textAlign = 'left';
+  ctx.fillText('3 / 238 日', 30*s, 310*s);
+  ctx.font = `${14*s}px sans-serif`;
+  ctx.fillStyle = '#888';
+  ctx.fillText('順調なスタートです！', 30*s, 335*s);
+
+  // Calendar grid
+  const cellSize = Math.floor((w - 60*s) / 20);
+  const gap = 2*s;
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 20; col++) {
+      const dayNum = row * 20 + col + 1;
+      const x = 30*s + col * (cellSize + gap);
+      const y = 360*s + row * (cellSize + gap);
+      ctx.fillStyle = dayNum <= 2 ? '#2196F3' : dayNum === 3 ? 'rgba(33,150,243,0.5)' : '#EEE';
+      roundRect(ctx, x, y, cellSize, cellSize, 3*s);
+      ctx.fill();
+    }
+  }
+
+  // Phase explainer
+  const phaseY = 480*s;
+  ctx.fillStyle = '#FFF';
+  roundRect(ctx, 20*s, phaseY, w-40*s, 160*s, 14*s);
+  ctx.fill();
+  ctx.strokeStyle = '#2196F3';
+  ctx.lineWidth = 4*s;
+  ctx.beginPath();
+  ctx.moveTo(20*s, phaseY+14*s);
+  ctx.lineTo(20*s, phaseY+160*s-14*s);
+  ctx.stroke();
+
+  ctx.font = `bold ${18*s}px sans-serif`;
+  ctx.fillStyle = '#2196F3';
+  ctx.textAlign = 'left';
+  ctx.fillText('👁 認識期  Day 1〜50', 40*s, phaseY+35*s);
+
+  // Progress bar
+  ctx.fillStyle = '#F0F0F0';
+  roundRect(ctx, 40*s, phaseY+55*s, w-120*s, 8*s, 4*s);
+  ctx.fill();
+  ctx.fillStyle = '#2196F3';
+  roundRect(ctx, 40*s, phaseY+55*s, (w-120*s)*0.06, 8*s, 4*s);
+  ctx.fill();
+
+  ctx.font = `${14*s}px sans-serif`;
+  ctx.fillStyle = '#555';
+  ctx.fillText('数の「量」を直感で感じ取る力を育てています。', 40*s, phaseY+95*s);
+
+  ctx.fillStyle = '#FFF8E1';
+  roundRect(ctx, 40*s, phaseY+110*s, w-100*s, 36*s, 8*s);
+  ctx.fill();
+  ctx.font = `${13*s}px sans-serif`;
+  ctx.fillStyle = '#8D6E63';
+  ctx.fillText('💡 赤ちゃんが画面を見ていなくても大丈夫。', 50*s, phaseY+133*s);
+
+  // Tab bar
+  const tabY = h - 70*s;
+  ctx.fillStyle = '#FFF';
+  ctx.fillRect(0, tabY, w, 70*s);
+  ctx.strokeStyle = '#E8E8E8';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, tabY); ctx.lineTo(w, tabY); ctx.stroke();
+
+  const tabs = [{e:'🏠',l:'ホーム',active:true},{e:'📸',l:'フォト'},{e:'🃏',l:'カード'},{e:'📊',l:'統計'}];
+  const tw = w / 4;
+  tabs.forEach((t, i) => {
+    ctx.font = `${22*s}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#333';
+    ctx.fillText(t.e, tw*i+tw/2, tabY+30*s);
+    ctx.font = `bold ${12*s}px sans-serif`;
+    ctx.fillStyle = t.active ? GOLD : '#999';
+    ctx.fillText(t.l, tw*i+tw/2, tabY+52*s);
+  });
+}
+
+// ============================
+// SCREEN 2: LESSON
+// ============================
+function drawLesson(ctx, w, h, s) {
+  drawScreenBg(ctx, w, h);
+  ctx.fillStyle = '#FFF';
+  ctx.fillRect(0, 0, w, h);
+
+  // Header
+  ctx.font = `${18*s}px sans-serif`;
+  ctx.fillStyle = GOLD;
+  ctx.textAlign = 'left';
+  ctx.fillText('← 戻る', 20*s, 80*s);
+  ctx.font = `bold ${20*s}px sans-serif`;
+  ctx.fillStyle = GOLD;
+  ctx.textAlign = 'center';
+  ctx.fillText('Day 3', w/2, 75*s);
+  ctx.font = `${14*s}px sans-serif`;
+  ctx.fillStyle = '#AAA';
+  ctx.fillText('セッション 1 / 3', w/2, 98*s);
+
+  // Dots area
+  const dotsY = 150*s;
+  const dotsH = h * 0.6;
+  const dotR = 30*s;
+  const positions = [
+    [0.2,0.15],[0.5,0.1],[0.8,0.2],[0.15,0.4],[0.45,0.35],
+    [0.75,0.45],[0.3,0.6],[0.6,0.55],[0.85,0.65],[0.5,0.8],
+    [0.2,0.75],[0.7,0.85],[0.4,0.15],[0.65,0.3],[0.25,0.5],
+  ];
+  positions.forEach(([px,py]) => {
+    drawDot(ctx, w*px, dotsY+dotsH*py, dotR);
+  });
+
+  // Progress bar
+  const barY = h - 60*s;
+  ctx.font = `${14*s}px sans-serif`;
+  ctx.fillStyle = '#BBB';
+  ctx.textAlign = 'right';
+  ctx.fillText('5 / 10', w-20*s, barY-10*s);
+  ctx.fillStyle = '#E0E0E0';
+  roundRect(ctx, 20*s, barY, w-40*s, 5*s, 2.5*s);
+  ctx.fill();
+  ctx.fillStyle = GOLD;
+  roundRect(ctx, 20*s, barY, (w-40*s)*0.5, 5*s, 2.5*s);
+  ctx.fill();
+}
+
+// ============================
+// SCREEN 3: CARDS
+// ============================
+function drawCards(ctx, w, h, s) {
+  drawScreenBg(ctx, w, h);
+
+  // Header
+  ctx.font = `${18*s}px sans-serif`;
+  ctx.fillStyle = GOLD;
+  ctx.textAlign = 'left';
+  ctx.fillText('← 戻る', 20*s, 80*s);
+  ctx.font = `bold ${20*s}px sans-serif`;
+  ctx.fillStyle = '#1A1A1A';
+  ctx.textAlign = 'center';
+  ctx.fillText('知育フラッシュカード', w/2, 80*s);
+
+  // Section
+  ctx.font = `bold ${18*s}px sans-serif`;
+  ctx.fillStyle = '#1A1A1A';
+  ctx.textAlign = 'left';
+  ctx.fillText('🇯🇵 にほんご', 24*s, 140*s);
+
+  const decks = [
+    {emoji:'🐶',title:'どうぶつ',desc:'身近な動物から海・空の生き物まで 40種',count:40,color:'#FF8A65'},
+    {emoji:'🎨',title:'いろ',desc:'基本色から金銀まで 16色',count:16,color:'#AB47BC'},
+    {emoji:'あ',title:'ひらがな',desc:'ひらがなを覚えよう 46文字',count:46,color:'#66BB6A'},
+    {emoji:'🔢',title:'すうじ',desc:'1から10の数字を覚えよう',count:10,color:'#5C6BC0'},
+    {emoji:'🚗',title:'のりもの',desc:'乗り物の名前を覚えよう',count:15,color:'#FF7043'},
+  ];
+
+  decks.forEach((d, i) => {
+    const y = 170*s + i * 90*s;
+    ctx.fillStyle = '#FFF';
+    roundRect(ctx, 20*s, y, w-40*s, 78*s, 14*s);
+    ctx.fill();
+    ctx.strokeStyle = d.color;
+    ctx.lineWidth = 4*s;
+    ctx.beginPath();ctx.moveTo(20*s, y+14*s);ctx.lineTo(20*s, y+64*s);ctx.stroke();
+
+    ctx.font = `${32*s}px sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#333';
+    ctx.fillText(d.emoji, 40*s, y+48*s);
+    ctx.font = `bold ${17*s}px sans-serif`;
+    ctx.fillStyle = '#1A1A1A';
+    ctx.fillText(d.title, 90*s, y+35*s);
+    ctx.font = `${13*s}px sans-serif`;
+    ctx.fillStyle = '#777';
+    ctx.fillText(d.desc, 90*s, y+58*s);
+    ctx.font = `${11*s}px sans-serif`;
+    ctx.fillStyle = '#AAA';
+    ctx.fillText(`${d.count}枚`, 90*s, y+72*s);
+  });
+
+  // Tab bar
+  const tabY = h - 70*s;
+  ctx.fillStyle = '#FFF';
+  ctx.fillRect(0, tabY, w, 70*s);
+  const tabs = [{e:'🏠',l:'ホーム'},{e:'📸',l:'フォト'},{e:'🃏',l:'カード',active:true},{e:'📊',l:'統計'}];
+  const tw = w / 4;
+  tabs.forEach((t, i) => {
+    ctx.font = `${22*s}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#333';
+    ctx.fillText(t.e, tw*i+tw/2, tabY+30*s);
+    ctx.font = `bold ${12*s}px sans-serif`;
+    ctx.fillStyle = t.active ? GOLD : '#999';
+    ctx.fillText(t.l, tw*i+tw/2, tabY+52*s);
+  });
+}
+
+// ============================
+// SCREEN 4: PHOTO
+// ============================
+function drawPhoto(ctx, w, h, s) {
+  drawScreenBg(ctx, w, h);
+  ctx.fillStyle = '#FFFBF0';
+  ctx.fillRect(0, 0, w, h);
+
+  // Completion
+  ctx.font = `${64*s}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('⭐', w/2, 180*s);
+  ctx.font = `bold ${28*s}px sans-serif`;
+  ctx.fillStyle = '#1A1A1A';
+  ctx.fillText('Day 3 完了！', w/2, 240*s);
+
+  ctx.font = `${16*s}px sans-serif`;
+  ctx.fillStyle = '#666';
+  ctx.fillText('赤ちゃんの数の感覚がまた少し育ちました。', w/2, 280*s);
+
+  // Photo frame
+  const frameW = w * 0.7;
+  const frameX = (w - frameW) / 2;
+  const frameY = 320*s;
+
+  ctx.fillStyle = '#000';
+  ctx.strokeStyle = GOLD;
+  ctx.lineWidth = 4*s;
+  roundRect(ctx, frameX, frameY, frameW, frameW, 16*s);
+  ctx.fill();
+  ctx.stroke();
+
+  // Fake baby photo (placeholder gradient)
+  const pg = ctx.createLinearGradient(frameX, frameY, frameX+frameW, frameY+frameW);
+  pg.addColorStop(0, '#FFE0B2');
+  pg.addColorStop(1, '#FFCC80');
+  ctx.fillStyle = pg;
+  roundRect(ctx, frameX+4*s, frameY+4*s, frameW-8*s, frameW-8*s, 12*s);
+  ctx.fill();
+  ctx.font = `${60*s}px sans-serif`;
+  ctx.fillStyle = 'rgba(0,0,0,0.15)';
+  ctx.textAlign = 'center';
+  ctx.fillText('👶', w/2, frameY+frameW*0.5);
+
+  // Overlay banner
+  const bannerY = frameY + frameW - 80*s;
+  ctx.fillStyle = 'rgba(200,139,46,0.85)';
+  ctx.fillRect(frameX, bannerY, frameW, 80*s);
+  ctx.font = `${13*s}px sans-serif`;
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  ctx.textAlign = 'center';
+  ctx.fillText('Day 3', w/2, bannerY+25*s);
+  ctx.font = `bold ${24*s}px sans-serif`;
+  ctx.fillStyle = '#FFF';
+  ctx.fillText('がんばったね!', w/2, bannerY+55*s);
+  ctx.font = `${10*s}px sans-serif`;
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.fillText('Science Dots Pro', w/2, bannerY+73*s);
+
+  // Buttons
+  const btnY = frameY + frameW + 30*s;
+  ctx.fillStyle = GOLD;
+  roundRect(ctx, w*0.2, btnY, w*0.35, 48*s, 12*s);
+  ctx.fill();
+  ctx.font = `bold ${16*s}px sans-serif`;
+  ctx.fillStyle = '#FFF';
+  ctx.textAlign = 'center';
+  ctx.fillText('保存・共有する', w*0.375, btnY+30*s);
+
+  ctx.font = `${14*s}px sans-serif`;
+  ctx.fillStyle = '#AAA';
+  ctx.fillText('撮り直す', w*0.7, btnY+30*s);
+}
+
+// ============================
+// RENDER ALL
+// ============================
+function renderAll(prefix, w, h) {
+  const s = w / 1080; // normalize to phone base
+  const ids = [`${prefix}1`,`${prefix}2`,`${prefix}3`,`${prefix}4`];
+  const fns = [drawHome, drawLesson, drawCards, drawPhoto];
+  ids.forEach((id, i) => {
+    const c = document.getElementById(id);
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    fns[i](ctx, c.width, c.height, c.width/1080);
+  });
+}
+
+// Phone
+renderAll('phone', 1080, 1920);
+// Tablet
+renderAll('tab', 1600, 2560);
+// Chromebook
+renderAll('cb', 1920, 1080);
+// XR (only 2 screenshots)
+['xr1','xr2'].forEach((id, i) => {
+  const c = document.getElementById(id);
+  if (!c) return;
+  [drawHome, drawLesson][i](c.getContext('2d'), c.width, c.height, c.width/1080);
+});
+
+function dl(canvasId, filename) {
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = document.getElementById(canvasId).toDataURL('image/png');
+  link.click();
+}
+</script>
+</body>
+</html>

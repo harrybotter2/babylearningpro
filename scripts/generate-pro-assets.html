@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Science Dots Pro — Asset Generator</title>
+<style>
+  body { font-family: sans-serif; background: #f5f5f5; padding: 20px; }
+  canvas { border: 1px solid #ddd; margin: 10px 0; display: block; background: #fff; }
+  button { padding: 12px 24px; font-size: 16px; margin: 4px; cursor: pointer; border: none; border-radius: 8px; color: #fff; background: #C88B2E; }
+  button:hover { background: #a67320; }
+  h2 { margin-top: 30px; }
+  .section { margin-bottom: 40px; }
+</style>
+</head>
+<body>
+<h1>Science Dots Pro — Asset Generator</h1>
+
+<!-- ============ ICON 1024x1024 ============ -->
+<div class="section">
+  <h2>App Icon (1024x1024)</h2>
+  <canvas id="icon1024" width="1024" height="1024"></canvas>
+  <button onclick="dl('icon1024','science-dots-pro-icon-1024.png')">Download 1024x1024</button>
+
+  <h2>Store Icon (512x512)</h2>
+  <canvas id="icon512" width="512" height="512"></canvas>
+  <button onclick="dl('icon512','science-dots-pro-icon-512.png')">Download 512x512</button>
+</div>
+
+<!-- ============ FEATURE GRAPHIC 1024x500 ============ -->
+<div class="section">
+  <h2>Feature Graphic (1024x500)</h2>
+  <canvas id="feature" width="1024" height="500"></canvas>
+  <button onclick="dl('feature','feature-graphic-1024x500.png')">Download Feature Graphic</button>
+</div>
+
+<!-- ============ ADAPTIVE ICON ============ -->
+<div class="section">
+  <h2>Android Adaptive Icon — Foreground (1024x1024)</h2>
+  <canvas id="adaptive-fg" width="1024" height="1024"></canvas>
+  <button onclick="dl('adaptive-fg','android-icon-foreground.png')">Download Foreground</button>
+
+  <h2>Android Adaptive Icon — Background (1024x1024)</h2>
+  <canvas id="adaptive-bg" width="1024" height="1024"></canvas>
+  <button onclick="dl('adaptive-bg','android-icon-background.png')">Download Background</button>
+</div>
+
+<script>
+const GOLD = '#C88B2E';
+const GOLD_DARK = '#9A6B1E';
+const RED = '#D32F2F';
+
+// ============================
+// ICON
+// ============================
+function drawProIcon(canvas) {
+  const size = canvas.width;
+  const ctx = canvas.getContext('2d');
+  const s = size / 1024;
+
+  // Gold gradient background
+  const bg = ctx.createLinearGradient(0, 0, size, size);
+  bg.addColorStop(0, '#E8B94A');
+  bg.addColorStop(1, '#A67320');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle radial glow
+  const glow = ctx.createRadialGradient(size*0.5, size*0.45, 0, size*0.5, size*0.45, size*0.6);
+  glow.addColorStop(0, 'rgba(255,255,255,0.15)');
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, size, size);
+
+  // Dots
+  function dot(x, y, r) {
+    // Shadow
+    ctx.beginPath();
+    ctx.arc(x*s, (y+8)*s, r*s, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.fill();
+    // Dot
+    ctx.beginPath();
+    ctx.arc(x*s, y*s, r*s, 0, Math.PI*2);
+    const dg = ctx.createRadialGradient(x*s - r*0.3*s, y*s - r*0.3*s, 0, x*s, y*s, r*s);
+    dg.addColorStop(0, '#FF5252');
+    dg.addColorStop(1, '#B71C1C');
+    ctx.fillStyle = dg;
+    ctx.fill();
+    // Highlight
+    ctx.beginPath();
+    ctx.arc((x - r*0.25)*s, (y - r*0.25)*s, r*0.35*s, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fill();
+  }
+
+  // 8 dots pattern
+  dot(280, 280, 75);
+  dot(512, 280, 75);
+  dot(744, 280, 75);
+  dot(396, 460, 75);
+  dot(628, 460, 75);
+  dot(280, 640, 75);
+  dot(512, 640, 75);
+  dot(744, 640, 75);
+
+  // PRO badge
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+  roundRect(ctx, 370*s, 810*s, 284*s, 80*s, 40*s);
+  ctx.fill();
+
+  ctx.font = `bold ${48*s}px sans-serif`;
+  ctx.fillStyle = GOLD_DARK;
+  ctx.textAlign = 'center';
+  ctx.fillText('PRO', 512*s, 862*s);
+}
+
+// ============================
+// FEATURE GRAPHIC
+// ============================
+function drawFeatureGraphic(canvas) {
+  const w = canvas.width;
+  const h = canvas.height;
+  const ctx = canvas.getContext('2d');
+
+  // Gold gradient
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, '#E8B94A');
+  bg.addColorStop(1, '#A67320');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Glow
+  const glow = ctx.createRadialGradient(w*0.3, h*0.5, 0, w*0.3, h*0.5, w*0.4);
+  glow.addColorStop(0, 'rgba(255,255,255,0.12)');
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+
+  // Dots on left side
+  function dot(x, y, r) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI*2);
+    const dg = ctx.createRadialGradient(x - r*0.3, y - r*0.3, 0, x, y, r);
+    dg.addColorStop(0, '#FF5252');
+    dg.addColorStop(1, '#B71C1C');
+    ctx.fillStyle = dg;
+    ctx.fill();
+    // Highlight
+    ctx.beginPath();
+    ctx.arc(x - r*0.25, y - r*0.25, r*0.3, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.fill();
+  }
+
+  // 5 dots on left
+  dot(100, 150, 40);
+  dot(200, 150, 40);
+  dot(150, 250, 40);
+  dot(100, 350, 40);
+  dot(200, 350, 40);
+
+  // App name
+  ctx.font = 'bold 64px sans-serif';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'left';
+  ctx.fillText('Science Dots', 320, 200);
+
+  // PRO badge
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  roundRect(ctx, 320, 220, 100, 44, 22);
+  ctx.fill();
+  ctx.font = 'bold 28px sans-serif';
+  ctx.fillStyle = GOLD_DARK;
+  ctx.textAlign = 'center';
+  ctx.fillText('PRO', 370, 250);
+
+  // Tagline
+  ctx.font = '32px sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.textAlign = 'left';
+  ctx.fillText('認知科学 × ドッツカード', 320, 320);
+  ctx.font = '26px sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.fillText('1日40秒で赤ちゃんの数の感覚を育てる', 320, 370);
+
+  // Science badge
+  ctx.font = '20px sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.fillText('Based on Izard et al., 2009 / Halberda et al., 2008', 320, 430);
+}
+
+// ============================
+// ADAPTIVE ICON
+// ============================
+function drawAdaptiveForeground(canvas) {
+  const size = canvas.width;
+  const ctx = canvas.getContext('2d');
+  const s = size / 1024;
+
+  ctx.clearRect(0, 0, size, size);
+
+  function dot(x, y, r) {
+    ctx.beginPath();
+    ctx.arc(x*s, y*s, r*s, 0, Math.PI*2);
+    const dg = ctx.createRadialGradient(x*s - r*0.3*s, y*s - r*0.3*s, 0, x*s, y*s, r*s);
+    dg.addColorStop(0, '#FF5252');
+    dg.addColorStop(1, '#B71C1C');
+    ctx.fillStyle = dg;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc((x - r*0.25)*s, (y - r*0.25)*s, r*0.3*s, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.fill();
+  }
+
+  // Centered dots (safe zone: 66% of 1024 = 340-684)
+  dot(380, 340, 60);
+  dot(512, 340, 60);
+  dot(644, 340, 60);
+  dot(446, 480, 60);
+  dot(578, 480, 60);
+  dot(380, 620, 60);
+  dot(512, 620, 60);
+  dot(644, 620, 60);
+
+  // PRO
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  roundRect(ctx, 420*s, 720*s, 184*s, 56*s, 28*s);
+  ctx.fill();
+  ctx.font = `bold ${36*s}px sans-serif`;
+  ctx.fillStyle = GOLD_DARK;
+  ctx.textAlign = 'center';
+  ctx.fillText('PRO', 512*s, 758*s);
+}
+
+function drawAdaptiveBackground(canvas) {
+  const size = canvas.width;
+  const ctx = canvas.getContext('2d');
+  const bg = ctx.createLinearGradient(0, 0, size, size);
+  bg.addColorStop(0, '#E8B94A');
+  bg.addColorStop(1, '#A67320');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, size, size);
+}
+
+// ============================
+// UTILS
+// ============================
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function dl(canvasId, filename) {
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = document.getElementById(canvasId).toDataURL('image/png');
+  link.click();
+}
+
+// ============================
+// DRAW ALL
+// ============================
+drawProIcon(document.getElementById('icon1024'));
+drawProIcon(document.getElementById('icon512'));
+drawFeatureGraphic(document.getElementById('feature'));
+drawAdaptiveForeground(document.getElementById('adaptive-fg'));
+drawAdaptiveBackground(document.getElementById('adaptive-bg'));
+</script>
+</body>
+</html>
